@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مختبر قوانين الغازات · كيمياء 2-1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#22304a;--muted:#64748b;--bg:#f2f6fb;--card:#fff;--line:#e2e8f0;
+    --boyle:#3b82f6;--charles:#f97316;--gay:#e11d48;--ok:#16a34a;--bad:#dc2626;--soft:#eef4ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Cairo",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+  button,input{font-family:inherit}
+  button{cursor:pointer;border:0}
+  .hidden{display:none!important}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border-radius:22px;box-shadow:0 6px 24px rgba(30,60,120,.08);padding:20px}
+  .btn{background:var(--c,#3b82f6);color:#fff;font-weight:900;font-size:18px;padding:11px 24px;border-radius:14px;transition:.15s}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:var(--soft);color:var(--c,#3b82f6)}
+  .chip{display:inline-block;background:var(--soft);color:#3b5bdb;font-weight:700;font-size:14px;padding:4px 14px;border-radius:999px}
+
+  /* start */
+  #start{max-width:720px;margin:40px auto;text-align:center}
+  #start h1{font-size:44px;font-weight:900;margin:10px 0 2px;background:linear-gradient(90deg,var(--boyle),var(--gay));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #start p{color:var(--muted);font-size:18px}
+  #start input{font-size:22px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;text-align:center;width:min(360px,100%);margin:20px 0 14px}
+  .steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 20px}
+  .steps span{background:var(--bg);border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+
+  /* top bar */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .bar h2{font-size:24px;font-weight:900}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{background:var(--card);color:var(--ink);font-weight:900;font-size:17px;padding:9px 18px;border-radius:14px;border:3px solid transparent;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .tab.on{border-color:var(--c);color:var(--c)}
+  .tab .d{font-size:14px;margin-inline-start:4px}
+
+  /* main grid */
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:16px}
+  .sim{display:flex;flex-direction:column;align-items:center}
+  canvas{width:100%;max-width:360px;height:auto;border-radius:16px;background:#f8fafc}
+  .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}
+  .g{background:var(--bg);border-radius:14px;padding:8px;text-align:center}
+  .g small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+  .g b{font-size:19px;display:block}.g i{font-style:normal;font-size:13px;color:var(--muted);display:block}
+  .g.fix{outline:2px dashed #94a3b8}
+  .g.fix small::after{content:" · ثابت 🔒"}
+  .ctrl{width:100%;margin-top:12px;background:var(--bg);border-radius:14px;padding:12px}
+  .ctrl label{font-weight:900;display:flex;justify-content:space-between}
+  input[type=range]{width:100%;accent-color:var(--c);height:28px}
+  .rec{width:100%;margin-top:10px}
+
+  .step{border-right:6px solid var(--c);padding:12px 16px;border-radius:14px;background:var(--bg);margin-bottom:12px}
+  .step h3{font-size:19px;font-weight:900;margin-bottom:6px}
+  .step.locked{opacity:.45;pointer-events:none}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;font-weight:700;font-size:17px}
+  .opt.sel{border-color:var(--c);background:var(--soft)}
+  .opt.right{border-color:var(--ok);background:#dcfce7}
+  .opt.wrong{border-color:var(--bad);background:#fee2e2}
+  .msg{margin-top:8px;font-weight:700}
+  .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  table{width:100%;border-collapse:collapse;font-size:16px;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
+  th{background:#e8eefb;font-weight:900}
+  td.k{font-weight:900;color:var(--c)}
+  .kcol.hide{color:transparent;text-shadow:0 0 8px rgba(0,0,0,.25)}
+  svg{width:100%;height:auto;background:var(--card);border-radius:12px;direction:ltr}
+  .law{margin-top:10px;background:var(--card);border:2px solid var(--c);border-radius:14px;padding:10px 14px;font-weight:700}
+  .law .f{font-size:24px;font-weight:900;color:var(--c)}
+
+  /* summary */
+  #summary .row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  .sc{border-radius:18px;padding:16px;text-align:center;background:var(--bg);border-top:6px solid var(--c)}
+  .sc h3{font-size:22px;font-weight:900;color:var(--c)}
+  .sc .f{font-size:22px;font-weight:900;margin:4px 0}
+  .credit{position:fixed;bottom:6px;left:10px;font-size:12px;color:#94a3b8}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}#summary .row{grid-template-columns:1fr}}
+  @media print{.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- البداية -->
+<section id="start" class="card">
+  <span class="chip">كيمياء <bdi dir="ltr">2-1</bdi> · الدرس <bdi dir="ltr">7-1</bdi> · قوانين الغازات</span>
+  <h1>مختبر قوانين الغازات</h1>
+  <p>اكتشفي القانون بنفسك: غيّري المتغير، سجّلي القراءات، وارسمي المنحنى</p>
+  <input id="gname" placeholder="اسم المجموعة (مثال: مجموعة 1)">
+  <div class="steps"><span>① تنبئي</span><span>② جرّبي وسجّلي</span><span>③ اقرئي المنحنى</span><span>④ استنتجي القانون</span></div>
+  <button class="btn" id="go">ابدئي التجربة ←</button>
+</section>
+
+<!-- المختبر -->
+<section id="lab" class="hidden">
+  <div class="bar">
+    <h2>🧪 <span id="gTitle"></span></h2>
+    <div class="tabs" id="tabs"></div>
+    <button class="btn ghost noprint" id="sumBtn" style="--c:#475569">📋 الملخص</button>
+  </div>
+  <div class="grid">
+    <div class="card sim">
+      <canvas id="cv" width="360" height="420"></canvas>
+      <div class="gauges">
+        <div class="g" id="gP"><small>الضغط P</small><b class="ltr" id="vP"></b></div>
+        <div class="g" id="gV"><small>الحجم V</small><b class="ltr" id="vV"></b></div>
+        <div class="g" id="gT"><small>الحرارة T</small><b class="ltr" id="vT"></b><i class="ltr" id="vC"></i></div>
+      </div>
+      <div class="ctrl" id="ctrl">
+        <label><span id="sLabel"></span><span class="ltr" id="sVal"></span></label>
+        <input type="range" id="slider">
+        <div style="color:var(--muted);font-size:14px" id="sHint"></div>
+      </div>
+      <button class="btn rec" id="recBtn">📌 سجّلي القراءة</button>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="step" id="s1"><h3>① تنبّئي قبل التجربة</h3><p id="predQ" style="margin-bottom:8px;font-weight:700"></p><div class="opts" id="predOpts"></div><div class="msg" id="predMsg"></div></div>
+        <div class="step" id="s2"><h3>② جرّبي وسجّلي 5 قراءات على الأقل</h3>
+          <div class="two">
+            <table id="tbl"></table>
+            <div><svg id="chart" viewBox="0 0 340 260"></svg><div style="text-align:center;color:var(--muted);font-size:14px" id="chartCap"></div></div>
+          </div>
+          <div class="msg" id="recMsg"></div>
+        </div>
+        <div class="step" id="s3"><h3>③ اقرئي البيانات</h3>
+          <p style="font-weight:700;margin-bottom:6px" id="q3"></p><div class="opts" id="o3"></div><div class="msg" id="m3"></div>
+          <p style="font-weight:700;margin:10px 0 6px" id="q3b"></p><div class="opts" id="o3b"></div><div class="msg" id="m3b"></div>
+        </div>
+        <div class="step" id="s4"><h3>④ استنتجي القانون</h3><p style="font-weight:700;margin-bottom:6px">أي صيغة رياضية تمثّل ما اكتشفتِه؟</p><div class="opts" id="o4"></div><div class="msg" id="m4"></div>
+          <div class="law hidden" id="lawBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- الملخص -->
+<section id="summary" class="hidden card">
+  <h2 style="font-size:30px;font-weight:900;text-align:center">📋 ملخص <span id="sumName"></span></h2>
+  <p style="text-align:center;color:var(--muted)" id="sumSub"></p>
+  <div class="row" id="sumRow"></div>
+  <div style="display:flex;gap:10px;justify-content:center" class="noprint">
+    <button class="btn" onclick="window.print()" style="--c:#0f766e">🖨️ طباعة / حفظ PDF</button>
+    <button class="btn ghost" id="backBtn">→ العودة للمختبر</button>
+    <button class="btn ghost" id="resetBtn" style="--c:#dc2626">بدء جديد</button>
+  </div>
+</section>
+</div>
+<div class="credit">تنفيذ المعلمة: أ. شيخه المطيري</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LAWS={
+ boyle:{name:'بويل',color:'#3b82f6',fixed:'T',ind:'P',dep:'V',
+  min:50,max:300,step:10,start:100,unit:'kPa',label:'غيّري الضغط P',hint:'الحرارة ثابتة 300 K وكمية الغاز ثابتة',
+  calc:x=>({P:x,V:300/x,T:300}),
+  predQ:'إذا زاد الضغط على الغاز مع ثبوت الحرارة، فإن حجمه:',predA:'يقل',
+  xLab:'P (kPa)',yLab:'V (L)',xKey:'P',yKey:'V',kLabel:'P × V',k:r=>r.P*r.V,
+  q3:'ماذا لاحظتِ على قيمة P × V في كل القراءات؟',a3:'ثابتة تقريبًا',
+  q3b:'العلاقة بين الضغط والحجم:',a3b:'عكسية',
+  f:'P₁V₁ = P₂V₂',text:'يتناسب حجم كمية محددة من الغاز عكسيًا مع الضغط الواقع عليها عند ثبوت درجة الحرارة.',curve:'منحنى نازل'},
+ charles:{name:'شارل',color:'#f97316',fixed:'P',ind:'T',dep:'V',
+  min:200,max:500,step:10,start:300,unit:'K',label:'غيّري الحرارة T',hint:'الضغط ثابت 100 kPa وكمية الغاز ثابتة',
+  calc:x=>({P:100,V:x/100,T:x}),
+  predQ:'إذا سخّنّا الغاز مع ثبوت الضغط، فإن حجمه:',predA:'يزداد',
+  xLab:'T (K)',yLab:'V (L)',xKey:'T',yKey:'V',kLabel:'V ÷ T',k:r=>r.V/r.T,
+  q3:'ماذا لاحظتِ على قيمة V ÷ T في كل القراءات؟',a3:'ثابتة تقريبًا',
+  q3b:'العلاقة بين الحرارة (بالكلفن) والحجم:',a3b:'طردية',
+  f:'V₁/T₁ = V₂/T₂',text:'يتناسب حجم كمية محددة من الغاز طرديًا مع درجة حرارته بالكلفن عند ثبوت الضغط.',curve:'خط مستقيم صاعد'},
+ gay:{name:'جاي-لوساك',color:'#e11d48',fixed:'V',ind:'T',dep:'P',
+  min:200,max:500,step:10,start:300,unit:'K',label:'غيّري الحرارة T',hint:'الحجم ثابت 3.00 L (المكبس مقفل) وكمية الغاز ثابتة',
+  calc:x=>({P:x/3,V:3,T:x}),
+  predQ:'إذا سخّنّا الغاز في وعاء مغلق حجمه ثابت، فإن ضغطه:',predA:'يزداد',
+  xLab:'T (K)',yLab:'P (kPa)',xKey:'T',yKey:'P',kLabel:'P ÷ T',k:r=>r.P/r.T,
+  q3:'ماذا لاحظتِ على قيمة P ÷ T في كل القراءات؟',a3:'ثابتة تقريبًا',
+  q3b:'العلاقة بين الحرارة (بالكلفن) والضغط:',a3b:'طردية',
+  f:'P₁/T₁ = P₂/T₂',text:'يتناسب ضغط كمية محددة من الغاز طرديًا مع درجة حرارته بالكلفن عند ثبوت الحجم.',curve:'خط مستقيم صاعد'},
+};
+const ORDER=['boyle','charles','gay'];
+const FORMS=['P₁V₁ = P₂V₂','V₁/T₁ = V₂/T₂','P₁/T₁ = P₂/T₂','P₁/V₁ = P₂/V₂'];
+const KEY='gas-lab-v1';
+let S={name:'',cur:'boyle',laws:{}};let lastLaw=null;
+ORDER.forEach(k=>S.laws[k]={pred:null,predOk:null,rows:[],a3:null,a3b:null,a4:null,tries4:0,done:false});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.laws)S=s}catch(e){}}
+const fmt=(v,d)=>(+v).toFixed(d);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ===== المحاكاة (canvas) ===== */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const box={x:70,y:40,w:220,bottom:380}; // أسطوانة
+const N=36; let parts=[]; let state={P:100,V:3,T:300}; let pistonY=0, hits=0, flash=0;
+function initParts(){parts=[];for(let i=0;i<N;i++)parts.push({x:box.x+15+Math.random()*(box.w-30),y:box.bottom-20-Math.random()*150,a:Math.random()*Math.PI*2})}
+function targetPistonY(){ // V من 0.5 إلى 6 L -> ارتفاع
+ const h=Math.min(330,Math.max(40,state.V*55));return box.bottom-h}
+function draw(){
+ const L=LAWS[S.cur];
+ pistonY+= (targetPistonY()-pistonY)*0.15;
+ ctx.clearRect(0,0,cv.width,cv.height);
+ // جدار الأسطوانة
+ ctx.lineWidth=6;ctx.strokeStyle='#334155';ctx.beginPath();ctx.moveTo(box.x,box.y);ctx.lineTo(box.x,box.bottom);ctx.lineTo(box.x+box.w,box.bottom);ctx.lineTo(box.x+box.w,box.y);ctx.stroke();
+ // الغاز
+ ctx.fillStyle='rgba(59,130,246,.07)';ctx.fillRect(box.x+3,pistonY,box.w-6,box.bottom-pistonY-3);
+ // المكبس
+ ctx.fillStyle=S.cur==='gay'?'#64748b':'#94a3b8';ctx.fillRect(box.x+3,pistonY-16,box.w-6,16);
+ ctx.fillStyle='#475569';ctx.fillRect(box.x+box.w/2-8,box.y-30,16,pistonY-16-(box.y-30));
+ // أثقال تمثل الضغط (بويل)
+ if(S.cur==='boyle'){const n=Math.round(state.P/50);for(let i=0;i<n;i++){ctx.fillStyle='#1e3a8a';ctx.fillRect(box.x+box.w/2-40,box.y-30-14*(i+1),80,12)}}
+ if(S.cur==='gay'){ctx.font='26px sans-serif';ctx.fillText('🔒',box.x+box.w+8,pistonY)}
+ // لهب/تبريد
+ const t=(state.T-200)/300; ctx.font='28px sans-serif';
+ if(S.cur!=='boyle'){const n=1+Math.round(t*4);for(let i=0;i<n;i++)ctx.fillText(t<0.2?'❄️':'🔥',box.x+20+i*42,box.bottom+34)}
+ // الجزيئات
+ const sp=1.6*Math.sqrt(state.T/300);
+ const col=`hsl(${220-200*t},85%,52%)`;
+ hits=0;
+ for(const p of parts){
+  p.x+=Math.cos(p.a)*sp*2;p.y+=Math.sin(p.a)*sp*2;
+  if(p.x<box.x+8){p.x=box.x+8;p.a=Math.PI-p.a;hits++}
+  if(p.x>box.x+box.w-8){p.x=box.x+box.w-8;p.a=Math.PI-p.a;hits++}
+  if(p.y<pistonY+6){p.y=pistonY+6;p.a=-p.a;hits++}
+  if(p.y>box.bottom-8){p.y=box.bottom-8;p.a=-p.a;hits++}
+  ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fillStyle=col;ctx.fill();
+ }
+ requestAnimationFrame(draw);
+}
+
+/* ===== الواجهة ===== */
+function renderTabs(){
+ $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k===S.cur?'on':''}" style="--c:${LAWS[k].color}" data-k="${k}">${LAWS[k].name}<span class="d">${S.laws[k].done?'✅':''}</span></button>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.cur=b.dataset.k;save();renderLaw()});
+}
+function setState(x){const L=LAWS[S.cur];state=L.calc(x);
+ $('vP').textContent=fmt(state.P,1)+' kPa';$('vV').textContent=fmt(state.V,2)+' L';$('vT').textContent=fmt(state.T,0)+' K';$('vC').textContent='= '+fmt(state.T-273,0)+' °C';
+ $('sVal').textContent=x+' '+L.unit+(L.unit==='K'?' ('+(x-273)+' °C)':'');}
+function renderLaw(){
+ const L=LAWS[S.cur],st=S.laws[S.cur];
+ document.documentElement.style.setProperty('--c',L.color);
+ renderTabs();
+ ['gP','gV','gT'].forEach(id=>$(id).classList.toggle('fix',id==='g'+L.fixed));
+ const sl=$('slider');if(lastLaw!==S.cur){sl.min=L.min;sl.max=L.max;sl.step=L.step;sl.value=L.start;lastLaw=S.cur;initParts()}
+ $('sLabel').textContent=L.label;$('sHint').textContent=L.hint;setState(+sl.value);
+ // ①
+ $('predQ').textContent=L.predQ;
+ $('predOpts').innerHTML=['يزداد','يقل','يبقى ثابتًا'].map(o=>`<button class="opt ${st.pred===o?'sel':''}" data-o="${o}">${o}</button>`).join('');
+ document.querySelectorAll('#predOpts .opt').forEach(b=>b.onclick=()=>{if(st.rows.length)return;st.pred=b.dataset.o;save();renderLaw()});
+ $('predMsg').textContent=st.pred?(st.rows.length>=5?(st.predOk?'✅ تنبؤكن كان صحيحًا!':'❗ تنبؤكن لم يكن صحيحًا، والبيانات صحّحته. هذا هو التعلم بالتجريب.'):'🔍 الآن جرّبي وتحققي من تنبؤكن'):'اختاري تنبؤ المجموعة أولًا لتبدأ التجربة';
+ $('predMsg').className='msg '+(st.rows.length>=5?(st.predOk?'ok':'bad'):'');
+ // ② locked until prediction
+ const unlocked=!!st.pred;
+ $('s2').classList.toggle('locked',!unlocked);$('ctrl').style.opacity=unlocked?1:.4;sl.disabled=!unlocked;$('recBtn').disabled=!unlocked;
+ renderTable();renderChart();
+ // ③
+ const n=st.rows.length;
+ $('s3').classList.toggle('locked',n<5);
+ $('q3').textContent=L.q3;mkOpts('o3',['تزداد','تقل','ثابتة تقريبًا'],st.a3,L.a3,v=>{st.a3=v;save();renderLaw()});
+ $('m3').textContent=st.a3?(st.a3===L.a3?'✅ صحيح! وجود قيمة ثابتة يعني أن بين المتغيرين قانونًا رياضيًا.':'❌ راجعي العمود الأخير في الجدول'):'';$('m3').className='msg '+(st.a3===L.a3?'ok':'bad');
+ $('q3b').textContent=L.q3b;mkOpts('o3b',['طردية','عكسية','لا توجد علاقة'],st.a3b,L.a3b,v=>{st.a3b=v;save();renderLaw()});
+ $('m3b').textContent=st.a3b?(st.a3b===L.a3b?`✅ صحيح! وشكل المنحنى: ${L.curve}.`:'❌ انظري إلى شكل المنحنى: هل يصعد أم ينزل؟'):'';$('m3b').className='msg '+(st.a3b===L.a3b?'ok':'bad');
+ // ④
+ const ok3=st.a3===L.a3&&st.a3b===L.a3b;
+ $('s4').classList.toggle('locked',!ok3);
+ if(!st.forms)st.forms=shuffle(FORMS);
+ mkOpts('o4',st.forms,st.a4,L.f,v=>{st.a4=v;st.tries4++;if(v===L.f)st.done=true;save();renderLaw()},true);
+ $('m4').textContent=st.a4?(st.a4===L.f?'🎉 أحسنتن! اكتشفتن قانون '+L.name+' بأنفسكن.':'❌ حاولن مرة أخرى'):'';$('m4').className='msg '+(st.a4===L.f?'ok':'bad');
+ $('lawBox').classList.toggle('hidden',!st.done);
+ $('lawBox').innerHTML=`قانون ${L.name}: <span class="f ltr">${L.f}</span><br>${L.text}`+(S.cur!=='boyle'?'<br>⚠️ تُستخدم درجة الحرارة بالكلفن دائمًا: K = °C + 273':'')+(ORDER.every(k=>S.laws[k].done)?'':`<br><button class="btn" style="margin-top:8px" id="nextLaw">القانون التالي ←</button>`);
+ const nb=$('nextLaw');if(nb)nb.onclick=()=>{S.cur=ORDER.find(k=>!S.laws[k].done)||S.cur;save();renderLaw()};
+ if(ORDER.every(k=>S.laws[k].done)&&st.done){$('lawBox').innerHTML+=`<br><button class="btn" style="margin-top:8px;--c:#0f766e" onclick="showSummary()">🏁 اكتملت القوانين الثلاثة · عرض الملخص</button>`}
+}
+function mkOpts(id,opts,sel,right,fn,ltr){
+ $(id).innerHTML=opts.map(o=>`<button class="opt ${sel===o?(o===right?'right':'wrong'):''}" data-o="${o}">${ltr?'<span class="ltr">'+o+'</span>':o}</button>`).join('');
+ document.querySelectorAll('#'+id+' .opt').forEach(b=>b.onclick=()=>{if(sel===right)return;fn(b.dataset.o)});
+}
+function renderTable(){
+ const L=LAWS[S.cur],st=S.laws[S.cur],n=st.rows.length,show=n>=5;
+ const hd=(k)=>k==='P'?'P (kPa)':k==='V'?'V (L)':'T (K)';
+ $('tbl').innerHTML=`<tr><th>#</th><th class="ltr">${hd(L.xKey)}</th><th class="ltr">${hd(L.yKey)}</th><th class="ltr">${L.kLabel}</th></tr>`+
+  st.rows.map((r,i)=>`<tr><td>${i+1}</td><td class="ltr">${fmt(r[L.xKey],L.xKey==='V'?2:0)}</td><td class="ltr">${fmt(r[L.yKey],L.yKey==='V'?2:1)}</td><td class="k kcol ${show?'':'hide'} ltr">${fmt(L.k(r),L.k(r)<1?3:0)}</td></tr>`).join('')+
+  (n<5?`<tr><td colspan="4" style="color:var(--muted)">سجّلي ${5-n} قراءة أخرى ليظهر العمود الأخير 🔍</td></tr>`:'');
+}
+function renderChart(){
+ const L=LAWS[S.cur],rows=S.laws[S.cur].rows,W=340,H=260,pl=48,pb=36,pt=26,pr=14;
+ const xs=[L.min,L.max];const ys=S.cur==='boyle'?[0,6.5]:S.cur==='charles'?[0,5.5]:[0,180];
+ const X=v=>pl+(v-xs[0])/(xs[1]-xs[0])*(W-pl-pr),Y=v=>H-pb-(v-ys[0])/(ys[1]-ys[0])*(H-pb-pt);
+ let g=`<line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="#334155" stroke-width="2"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" stroke="#334155" stroke-width="2"/>`;
+ for(let i=0;i<=4;i++){const xv=xs[0]+(xs[1]-xs[0])*i/4,yv=ys[0]+(ys[1]-ys[0])*i/4;
+  g+=`<text x="${X(xv)}" y="${H-pb+16}" font-size="11" text-anchor="middle" fill="#64748b">${Math.round(xv)}</text><text x="${pl-6}" y="${Y(yv)+4}" font-size="11" text-anchor="end" fill="#64748b">${yv%1?yv.toFixed(1):yv}</text>`;
+  g+=`<line x1="${pl}" y1="${Y(yv)}" x2="${W-pr}" y2="${Y(yv)}" stroke="#eef2f7"/>`}
+ g+=`<text x="${(W+pl)/2}" y="${H-4}" font-size="12" text-anchor="middle" font-weight="700" fill="#334155">${L.xLab}</text><text x="6" y="14" font-size="12" font-weight="700" fill="#334155">${L.yLab}</text>`;
+ const pts=rows.map(r=>[r[L.xKey],r[L.yKey]]).sort((a,b)=>a[0]-b[0]);
+ if(pts.length>=3)g+=`<polyline fill="none" stroke="${L.color}" stroke-width="3" stroke-dasharray="${pts.length<5?'6 5':'0'}" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+ pts.forEach(p=>g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="${L.color}" stroke="#fff" stroke-width="2"/>`);
+ $('chart').innerHTML=g;$('chartCap').textContent=pts.length<3?'تظهر النقاط هنا مع كل قراءة':'منحنى المجموعة من قراءاتها';
+}
+$('slider').oninput=e=>setState(+e.target.value);
+$('recBtn').onclick=()=>{
+ const L=LAWS[S.cur],st=S.laws[S.cur];const x=+$('slider').value;
+ if(st.rows.some(r=>r[L.xKey]===x)){$('recMsg').textContent='⚠️ سجّلتِ هذه القيمة من قبل، غيّري المتغير ثم سجّلي';$('recMsg').className='msg bad';return}
+ if(st.rows.length>=8){$('recMsg').textContent='يكفي 8 قراءات 👍';$('recMsg').className='msg';return}
+ st.rows.push(L.calc(x));
+ if(st.rows.length===5){st.predOk=(st.pred===L.predA)}
+ $('recMsg').textContent=`تم تسجيل القراءة ${st.rows.length}`;$('recMsg').className='msg ok';
+ save();renderLaw();
+};
+function showSummary(){
+ $('lab').classList.add('hidden');$('summary').classList.remove('hidden');
+ $('sumName').textContent=S.name;
+ const done=ORDER.filter(k=>S.laws[k].done).length, pr=ORDER.filter(k=>S.laws[k].predOk).length;
+ $('sumSub').textContent=`القوانين المكتشفة: ${done} من 3 · التنبؤات الصحيحة: ${pr} من 3 · ${new Date().toLocaleDateString('ar-SA')}`;
+ $('sumRow').innerHTML=ORDER.map(k=>{const L=LAWS[k],st=S.laws[k];return `<div class="sc" style="--c:${L.color}"><h3>${st.done?'✅':'⏳'} ${L.name}</h3><div class="f ltr">${L.f}</div><div>العلاقة: <b>${L.a3b}</b> · ${L.curve}</div><div>التنبؤ: <b>${st.pred||'—'}</b> ${st.predOk===null?'':st.predOk?'✔️':'✖️'}</div><div>عدد القراءات: <b>${st.rows.length}</b> · محاولات الصيغة: <b>${st.tries4}</b></div></div>`}).join('');
+}
+$('sumBtn').onclick=showSummary;
+$('backBtn').onclick=()=>{$('summary').classList.add('hidden');$('lab').classList.remove('hidden');renderLaw()};
+$('resetBtn').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+$('go').onclick=()=>{S.name=$('gname').value.trim()||'المجموعة';save();openLab()};
+function openLab(){$('start').classList.add('hidden');$('lab').classList.remove('hidden');$('gTitle').textContent=S.name;renderLaw()}
+load();
+if(S.name){$('gname').value=S.name;$('go').textContent='متابعة التجربة ←'}
+initParts();pistonY=targetPistonY();draw();
+</script>
+</body>
+</html>
